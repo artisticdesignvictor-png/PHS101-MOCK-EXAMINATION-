@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PHS 101 - Physics CBT Exam</title>
+  <!-- MathJax for formulas - loads only if internet available -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js";
+      script.onload = () => console.log("MathJax loaded");
+      script.onerror = () => console.log("MathJax failed - showing raw text");
+      document.head.appendChild(script);
+    });
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #4a7bb7 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e0e7ff;
+    }
+
+    .container {
+      background: rgba(255,255,255,0.98);
+      color: #1e3c72;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 30px;
+      width: 95%;
+      max-width: 800px;
+      text-align: center;
+      position: relative;
+      min-height: 700px;
+    }
+
+    h1 { color: #1e3c72; font-size: 2.4rem; margin-bottom: 10px; }
+    .subtitle { color: #2a5298; font-size: 1.1rem; margin-bottom: 20px; }
+
+    .progress-bar {
+      height: 8px;
+      background: #e0e7ff;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+    .progress-fill { height: 100%; background: #4a7bb7; width: 0%; transition: width 0.4s; }
+
+    .footer {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #5f7a8c;
+    }
+    .footer strong { color: #1e3c72; }
+
+    #start-screen input {
+      width: 100%;
+      max-width: 500px;
+      padding: 16px;
+      font-size: 1.25rem;
+      border: 2px solid #4a7bb7;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+    #start-screen input:focus { border-color: #1e3c72; outline: none; }
+
+    .btn {
+      background: #1e3c72;
+      color: white;
+      border: none;
+      padding: 14px 40px;
+      font-size: 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 10px;
+    }
+    .btn:hover { background: #142850; transform: translateY(-2px); }
+
+    .timer {
+      font-size: 2.6rem;
+      font-weight: bold;
+      padding: 10px 30px;
+      border-radius: 16px;
+      display: inline-block;
+      margin: 10px 0;
+      background: #fff5f5;
+      color: #c0392b;
+    }
+    .timer.yellow { background: #fff9c4; color: #f39c12; }
+    .timer.red { background: #ffebee; color: #c0392b; animation: blink 1s infinite alternate; }
+    @keyframes blink { from { opacity: 1; } to { opacity: 0.7; } }
+
+    .question-num { font-size: 1.4rem; font-weight: 600; color: #1e3c72; margin: 10px 0; }
+
+    .question { font-size: 1.35rem; line-height: 1.55; margin: 20px 0; color: #1e3c72; }
+
+    .options { display: flex; flex-direction: column; gap: 14px; margin: 25px 0; }
+    .option {
+      background: #f0f5ff;
+      border: 2px solid #c2d9ff;
+      padding: 18px 22px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 1.15rem;
+      transition: all 0.25s;
+    }
+    .option:hover { background: #e0edff; border-color: #4a7bb7; }
+    .option.selected { background: #1e3c72; color: white; border-color: #142850; }
+
+    .nav-buttons { display: flex; justify-content: space-between; margin: 20px 0; }
+
+    .nav-panel {
+      margin: 20px 0;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 10px;
+      background: #f8fbff;
+      border-radius: 12px;
+    }
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      background: #e0e7ff;
+      color: #1e3c72;
+    }
+    .nav-btn.current { background: #4a7bb7; color: white; }
+    .nav-btn.answered { background: #27ae60; color: white; }
+    .nav-btn:hover { opacity: 0.8; }
+
+    #result { display: none; }
+    .score { font-size: 3.8rem; font-weight: 700; margin: 25px 0; }
+    .good { color: #27ae60; }
+    .average { color: #f39c12; }
+    .poor { color: #e74c3c; }
+
+    .result-actions button { margin: 15px; }
+
+    #corrections { display: none; margin-top: 30px; text-align: left; max-height: 500px; overflow-y: auto; padding: 20px; background: #f8fbff; border-radius: 16px; }
+    .corr-question { margin: 25px 0; padding-bottom: 15px; border-bottom: 1px solid #ddd; }
+    .corr-question strong { color: #1e3c72; }
+    .corr-option.correct { background: #d5f5e3; border-color: #27ae60; font-weight: bold; }
+    .corr-option.wrong { background: #fadbd8; border-color: #e74c3c; font-weight: bold; }
+    .corr-option.unanswered { opacity: 0.6; border-style: dashed; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div id="start-screen">
+    <h1>PHS 101 CBT EXAM</h1>
+    <p class="subtitle">Physics</p>
+    <p style="font-size:1.2rem; margin:15px 0;">50 Questions • 15 Minutes</p>
+    <input type="text" id="candidateName" placeholder="Enter your Full Name" required autofocus />
+    <button class="btn" id="startBtn">Start Exam</button>
+    <div class="footer">Built by <strong>VICTOR ARTISTIC DESIGN</strong></div>
+  </div>
+
+  <div id="quiz-screen" style="display:none;">
+    <div class="timer" id="timer">15:00</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="question-num" id="qNum"></div>
+    <div class="question" id="questionText"></div>
+    <div class="options" id="options"></div>
+    <div class="nav-buttons">
+      <button class="btn" id="prevBtn">← Previous</button>
+      <button class="btn" id="nextBtn">Next →</button>
+    </div>
+    <div class="nav-panel" id="navPanel"></div>
+    <div class="footer">Built by <strong>VICTOR ARTISTIC DESIGN</strong></div>
+  </div>
+
+  <div id="result">
+    <h1>Exam Completed!</h1>
+    <p style="font-size:1.5rem; margin:20px 0;">Candidate: <strong id="resultName"></strong></p>
+    <div class="score" id="scoreText"></div>
+    <p id="message" style="font-size:1.6rem; margin:25px 0;"></p>
+    <p style="font-size:1.3rem;">Time used: <span id="timeUsed"></span></p>
+    <div class="result-actions">
+      <button class="btn" id="viewCorrBtn">View Corrections</button>
+      <button class="btn" onclick="window.print()">Print Results</button>
+      <button class="btn" id="copyBtn">Copy Results to Clipboard</button>
+    </div>
+    <div id="corrections"></div>
+    <div class="footer">Built by <strong>VICTOR ARTISTIC DESIGN</strong></div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {q: "A body of mass 2 kg moves with a velocity of 5 m s^{-1}. Calculate its kinetic energy.", opts: ["A. 10 J", "B. 20 J", "C. 25 J", "D. 50 J"], correct: 2},
+  {q: "Calculate the weight of a 5 kg mass on Earth (g = 9.8 m s^{-2}).", opts: ["A. 9.8 N", "B. 49 N", "C. 50 N", "D. 98 N"], correct: 1},
+  {q: "A body starts from rest and accelerates at 2 m s^{-2} for 4 s. Find the final velocity.", opts: ["A. 4 m s^{-1}", "B. 6 m s^{-1}", "C. 8 m s^{-1}", "D. 10 m s^{-1}"], correct: 2},
+  {q: "Two masses of 2 kg and 4 kg are separated by 2 m. Calculate the gravitational force between them (G = 6.67 × 10^{-11} Nm^{2}kg^{-2}).", opts: ["A. 1.33 × 10^{-10} N", "B. 2.67 × 10^{-10} N", "C. 6.67 × 10^{-11} N", "D. 5.34 × 10^{-11} N"], correct: 0},
+  {q: "Find the potential energy of a 3 kg mass raised to a height of 5 m (g = 10 m s^{-2}).", opts: ["A. 50 J", "B. 75 J", "C. 150 J", "D. 25 J"], correct: 1},
+  {q: "A force of 20 N acts on a body of mass 4 kg. Calculate the acceleration.", opts: ["A. 2 m s^{-2}", "B. 4 m s^{-2}", "C. 5 m s^{-2}", "D. 10 m s^{-2}"], correct: 2},
+  {q: "A car moving at 10 m s^{-1} comes to rest in 5 s. Calculate its deceleration.", opts: ["A. 1 m s^{-2}", "B. 2 m s^{-2}", "C. -2 m s^{-2}", "D. -5 m s^{-2}"], correct: 2},
+  {q: "Calculate the momentum of a 3 kg body moving at 4 m s^{-1}.", opts: ["A. 7 kg m s^{-1}", "B. 10 kg m s^{-1}", "C. 12 kg m s^{-1}", "D. 15 kg m s^{-1}"], correct: 2},
+  {q: "Find the work done when a force of 5 N moves an object through 10 m.", opts: ["A. 15 J", "B. 50 J", "C. 100 J", "D. 5 J"], correct: 1},
+  {q: "A body falls freely from rest for 2 s. Calculate the distance fallen (g = 10 m s^{-2}).", opts: ["A. 10 m", "B. 20 m", "C. 40 m", "D. 5 m"], correct: 0},
+  {q: "Calculate the power developed if 200 J of work is done in 10 s.", opts: ["A. 10 W", "B. 15 W", "C. 20 W", "D. 25 W"], correct: 2},
+  {q: "The density of a substance of mass 4 kg and volume 2 m³ is", opts: ["A. 0.5 kg m^{-3}", "B. 2 kg m^{-3}", "C. 6 kg m^{-3}", "D. 8 kg m^{-3}"], correct: 1},
+  {q: "A body moves with uniform velocity of 6 m s^{-1} for 5 s. Find the distance covered.", opts: ["A. 11 m", "B. 30 m", "C. 25 m", "D. 36 m"], correct: 1},
+  {q: "Calculate the pressure exerted by a force of 100 N on an area of 2 m².", opts: ["A. 50 Pa", "B. 100 Pa", "C. 200 Pa", "D. 25 Pa"], correct: 0},
+  {q: "Find the gravitational field strength if a force of 20 N acts on a mass of 4 kg.", opts: ["A. 4 N kg^{-1}", "B. 5 N kg^{-1}", "C. 10 N kg^{-1}", "D. 8 N kg^{-1}"], correct: 1},
+  {q: "Two masses attract each other with a force F at distance r. What happens if the distance is halved?", opts: ["A. F", "B. 2F", "C. 4F", "D. F/2"], correct: 2},
+  {q: "Calculate the impulse if a force of 10 N acts for 3 s.", opts: ["A. 3 Ns", "B. 10 Ns", "C. 30 Ns", "D. 13 Ns"], correct: 2},
+  {q: "Find the kinetic energy of a 1 kg body moving at 10 m s^{-1}.", opts: ["A. 50 J", "B. 100 J", "C. 10 J", "D. 25 J"], correct: 0},
+  {q: "A mass of 2 kg is lifted through 10 m. Calculate the work done (g = 10 m s^{-2}).", opts: ["A. 20 J", "B. 100 J", "C. 200 J", "D. 50 J"], correct: 2},
+  {q: "Calculate the final velocity of a body initially at 2 m s^{-1} accelerating at 3 m s^{-2} for 4 s.", opts: ["A. 10 m s^{-1}", "B. 12 m s^{-1}", "C. 14 m s^{-1}", "D. 16 m s^{-1}"], correct: 2},
+  {q: "Which of the following is a vector quantity?", opts: ["A. Mass", "B. Time", "C. Velocity", "D. Energy"], correct: 2},
+  {q: "The SI unit of gravitational constant is", opts: ["A. Nm²kg⁻¹", "B. Nm²kg⁻²", "C. Nkgm⁻²", "D. Nmkg⁻¹"], correct: 1},
+  {q: "Weight is best defined as", opts: ["A. Quantity of matter", "B. Force due to gravity", "C. Mass × velocity", "D. Energy stored"], correct: 1},
+  {q: "Newton’s third law states that", opts: ["A. Force equals mass times acceleration", "B. Bodies remain at rest unless acted upon", "C. Action equals reaction", "D. Force is proportional to distance"], correct: 2},
+  {q: "Which of the following quantities is scalar?", opts: ["A. Velocity", "B. Acceleration", "C. Force", "D. Speed"], correct: 3},
+  {q: "Friction always acts", opts: ["A. In direction of motion", "B. Opposite motion", "C. Upward", "D. Downward"], correct: 1},
+  {q: "The slope of a velocity–time graph represents", opts: ["A. Speed", "B. Displacement", "C. Acceleration", "D. Distance"], correct: 2},
+  {q: "An object in free fall is acted upon by", opts: ["A. Air resistance only", "B. Gravity only", "C. Friction", "D. External force"], correct: 1},
+  {q: "Mass differs from weight because mass", opts: ["A. Depends on gravity", "B. Changes with location", "C. Is constant everywhere", "D. Is a force"], correct: 2},
+  {q: "The unit of work is", opts: ["A. Newton", "B. Watt", "C. Joule", "D. Pascal"], correct: 2},
+  {q: "Pressure is defined as", opts: ["A. Force × area", "B. Force ÷ area", "C. Mass ÷ volume", "D. Energy ÷ time"], correct: 1},
+  {q: "The SI unit of power is", opts: ["A. Joule", "B. Newton", "C. Watt", "D. Pascal"], correct: 2},
+  {q: "Momentum is defined as", opts: ["A. mv", "B. ma", "C. mg", "D. mgh"], correct: 0},
+  {q: "An elastic collision conserves", opts: ["A. Momentum only", "B. Energy only", "C. Momentum and kinetic energy", "D. Potential energy"], correct: 2},
+  {q: "The acceleration due to gravity on Earth is approximately", opts: ["A. 8.8 m s^{-2}", "B. 9.8 m s^{-2}", "C. 10.8 m s^{-2}", "D. 7.8 m s^{-2}"], correct: 1},
+  {q: "Which quantity is independent of gravity?", opts: ["A. Weight", "B. Potential energy", "C. Mass", "D. Acceleration"], correct: 2},
+  {q: "Gravitational force depends on", opts: ["A. Shape of bodies", "B. Colour of bodies", "C. Masses and distance", "D. Volume only"], correct: 2},
+  {q: "The unit of gravitational field strength is", opts: ["A. Nm", "B. Nkg^{-1}", "C. ms^{-1}", "D. kgm^{-2}"], correct: 1},
+  {q: "Which of the following is a fundamental quantity?", opts: ["A. Velocity", "B. Force", "C. Time", "D. Density"], correct: 2},
+  {q: "The dimension of force is", opts: ["A. MLT^{-1}", "B. ML^{2}T^{-2}", "C. MLT^{-2}", "D. MT^{-2}"], correct: 2},
+  {q: "Heat is a form of", opts: ["A. Matter", "B. Force", "C. Energy", "D. Power"], correct: 2},
+  {q: "Temperature is measured in", opts: ["A. Joule", "B. Kelvin", "C. Watt", "D. Newton"], correct: 1},
+  {q: "The zeroth law of thermodynamics deals with", opts: ["A. Heat transfer", "B. Energy conservation", "C. Thermal equilibrium", "D. Entropy"], correct: 2},
+  {q: "The first law of thermodynamics is a statement of conservation of", opts: ["A. Mass", "B. Energy", "C. Momentum", "D. Force"], correct: 1},
+  {q: "The ideal gas equation is", opts: ["A. PV = RT", "B. PV = nRT", "C. P = VRT", "D. V = PRT"], correct: 1},
+  {q: "Absolute zero temperature implies", opts: ["A. Maximum energy", "B. No molecular motion", "C. Zero pressure", "D. Zero volume"], correct: 1},
+  {q: "Density is defined as", opts: ["A. Mass × volume", "B. Mass ÷ volume", "C. Volume ÷ mass", "D. Weight ÷ volume"], correct: 1},
+  {q: "The SI unit of density is", opts: ["A. kg m^{-2}", "B. N m^{-2}", "C. kg m^{-3}", "D. g cm^{-3}"], correct: 2},
+  {q: "A body at rest has momentum", opts: ["A. Maximum", "B. Minimum", "C. Zero", "D. Constant"], correct: 2},
+  {q: "Which statement about gravitational force is correct?", opts: ["A. It is a contact force", "B. It depends on temperature", "C. It acts between any two masses", "D. It acts only on Earth"], correct: 2}
+];
+
+questions.sort(() => Math.random() - 0.5);
+
+let userAnswers = new Array(questions.length).fill(-1);
+let current = 0;
+let timeLeft = 15 * 60;
+let timerId;
+let candidate = "";
+
+const startScreen = document.getElementById("start-screen");
+const quizScreen = document.getElementById("quiz-screen");
+const resultScreen = document.getElementById("result");
+const correctionsDiv = document.getElementById("corrections");
+const viewCorrBtn = document.getElementById("viewCorrBtn");
+const timerEl = document.getElementById("timer");
+const progressFill = document.getElementById("progressFill");
+const qNum = document.getElementById("qNum");
+const questionText = document.getElementById("questionText");
+const optionsDiv = document.getElementById("options");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const navPanel = document.getElementById("navPanel");
+
+document.getElementById("startBtn").onclick = () => {
+  candidate = document.getElementById("candidateName").value.trim();
+  if (!candidate) {
+    alert("Please enter your full name to start the exam!");
+    return;
+  }
+  startScreen.style.display = "none";
+  quizScreen.style.display = "block";
+  startTimer();
+  buildNavPanel();
+  loadQuestion();
+};
+
+function startTimer() {
+  timerId = setInterval(() => {
+    timeLeft--;
+    const min = Math.floor(timeLeft / 60);
+    const sec = timeLeft % 60;
+    timerEl.textContent = `${min}:${sec < 10 ? "0" : ""}${sec}`;
+
+    timerEl.classList.remove("yellow", "red");
+    if (timeLeft <= 120) timerEl.classList.add("red");
+    else if (timeLeft <= 300) timerEl.classList.add("yellow");
+
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      submitExam();
+    }
+  }, 1000);
+}
+
+function buildNavPanel() {
+  navPanel.innerHTML = "";
+  for (let i = 0; i < questions.length; i++) {
+    const btn = document.createElement("button");
+    btn.classList.add("nav-btn");
+    btn.textContent = i + 1;
+    btn.onclick = () => { current = i; loadQuestion(); };
+    navPanel.appendChild(btn);
+  }
+}
+
+function updateNavPanel() {
+  const btns = navPanel.querySelectorAll(".nav-btn");
+  btns.forEach((b, i) => {
+    b.classList.remove("current", "answered");
+    if (i === current) b.classList.add("current");
+    if (userAnswers[i] !== -1) b.classList.add("answered");
+  });
+}
+
+function loadQuestion() {
+  const q = questions[current];
+  qNum.textContent = `Question ${current + 1} of ${questions.length}`;
+  questionText.innerHTML = q.q;
+  optionsDiv.innerHTML = "";
+
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement("div");
+    div.className = "option";
+    div.innerHTML = opt;
+    if (userAnswers[current] === i) div.classList.add("selected");
+    div.onclick = () => {
+      userAnswers[current] = i;
+      optionsDiv.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+      div.classList.add("selected");
+      updateNavPanel();
+    };
+    optionsDiv.appendChild(div);
+  });
+
+  prevBtn.disabled = current === 0;
+  nextBtn.textContent = current === questions.length - 1 ? "Submit Exam" : "Next →";
+
+  const progress = ((current + 1) / questions.length) * 100;
+  progressFill.style.width = progress + "%";
+
+  updateNavPanel();
+
+  // Render formulas if MathJax is loaded
+  if (typeof MathJax !== "undefined" && MathJax.typesetPromise) {
+    MathJax.typesetPromise([questionText, optionsDiv]).catch(() => {});
+  }
+}
+
+prevBtn.onclick = () => { if (current > 0) { current--; loadQuestion(); } };
+
+nextBtn.onclick = () => {
+  if (current < questions.length - 1) {
+    current++;
+    loadQuestion();
+  } else {
+    const unanswered = userAnswers.filter(a => a === -1).length;
+    if (unanswered > 0 && !confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+    submitExam();
+  }
+};
+
+function submitExam() {
+  clearInterval(timerId);
+  quizScreen.style.display = "none";
+  resultScreen.style.display = "block";
+
+  let score = 0;
+  userAnswers.forEach((ans, i) => { if (ans === questions[i].correct) score++; });
+
+  const percent = Math.round((score / questions.length) * 100);
+  const msg = percent >= 70 ? "Outstanding Performance! 🌟" :
+              percent >= 50 ? "Good Job! Keep Practicing 👍" :
+              "More Effort Needed 💪 You Can Do Better!";
+
+  document.getElementById("resultName").textContent = candidate;
+  document.getElementById("scoreText").textContent = `${score} / ${questions.length} (${percent}%)`;
+  document.getElementById("scoreText").className = "score " + (percent >= 70 ? "good" : percent >= 50 ? "average" : "poor");
+  document.getElementById("message").textContent = msg;
+
+  const usedMin = Math.floor((900 - timeLeft) / 60);
+  const usedSec = (900 - timeLeft) % 60;
+  document.getElementById("timeUsed").textContent = `${usedMin} min ${usedSec} sec`;
+
+  document.getElementById("copyBtn").onclick = () => {
+    const text = `PHS 101 PHYSICS CBT RESULT\n\nCandidate: ${candidate}\nScore: ${score}/50 (${percent}%)\nTime Used: ${usedMin} min ${usedSec} sec\n\n${msg}\n\nBuilt by VICTOR ARTISTIC DESIGN`;
+    navigator.clipboard.writeText(text).then(() => alert("Results copied to clipboard!"));
+  };
+
+  viewCorrBtn.onclick = () => {
+    if (correctionsDiv.style.display === "block") {
+      correctionsDiv.style.display = "none";
+      viewCorrBtn.textContent = "View Corrections";
+    } else {
+      correctionsDiv.style.display = "block";
+      viewCorrBtn.textContent = "Hide Corrections";
+      showCorrections();
+    }
+  };
+}
+
+function showCorrections() {
+  correctionsDiv.innerHTML = "<h2 style='text-align:center; color:#1e3c72; 
